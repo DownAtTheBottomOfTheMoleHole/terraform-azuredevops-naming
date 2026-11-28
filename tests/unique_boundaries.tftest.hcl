@@ -95,3 +95,34 @@ run "zero_unique_length_adds_no_random_separator" {
     error_message = "Basic environment work-item outputs must preserve their configured suffix"
   }
 }
+
+run "environment_outputs_remain_distinct_at_the_length_boundary" {
+  command = apply
+
+  variables {
+    environment_tags = ["dev", "prd"]
+    prefix           = [join("", [for index in range(240) : "a"])]
+    unique_length    = 4
+    unique_seed      = "u9x7"
+  }
+
+  assert {
+    condition     = output.environment_apply["development"].name != output.environment_apply["production"].name
+    error_message = "Environment names must remain distinct across tags even when inputs exceed the project boundary"
+  }
+
+  assert {
+    condition     = output.environment_apply["development"].name != output.environment_plan["development"].name
+    error_message = "Apply and plan environment names must remain distinct at the boundary"
+  }
+
+  assert {
+    condition     = output.environment_apply["development"].name_unique != output.environment_plan["development"].name_unique
+    error_message = "Unique apply and plan environment names must remain distinct at the boundary"
+  }
+
+  assert {
+    condition     = endswith(output.environment_apply["development"].name_unique, "-u9x7")
+    error_message = "Boundary-safe environment apply unique names must retain the configured unique suffix"
+  }
+}

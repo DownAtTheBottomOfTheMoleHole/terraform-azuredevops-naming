@@ -58,6 +58,16 @@ locals {
   }
 
   translated_environment_tags = distinct([for tag in local.unique_environment_tags : lookup(local.environment_mapping, tag, tag)])
+  environment_apply_base_names = { for item in local.translated_environment_tags : item =>
+    length(join("-", compact([local.prefix, "", item, "apply", local.suffix]))) <= 240 ?
+    join("-", compact([local.prefix, "", item, "apply", local.suffix])) :
+    join("-", compact([item, "apply", substr(join("-", compact([local.prefix, "", local.suffix])), 0, max(0, 240 - length(join("-", compact([item, "apply"]))) - 1))]))
+  }
+  environment_plan_base_names = { for item in local.translated_environment_tags : item =>
+    length(join("-", compact([local.prefix, "", item, "plan", local.suffix]))) <= 240 ?
+    join("-", compact([local.prefix, "", item, "plan", local.suffix])) :
+    join("-", compact([item, "plan", substr(join("-", compact([local.prefix, "", local.suffix])), 0, max(0, 240 - length(join("-", compact([item, "plan"]))) - 1))]))
+  }
 
   ## Names based on the recommendations of
   ## https://learn.microsoft.com/en-us/azure/devops/organizations/settings/naming-restrictions?view=azure-devops
@@ -121,8 +131,8 @@ locals {
     }
 
     environment = { for item in local.translated_environment_tags : item => {
-      name        = substr(join("-", compact([local.prefix, "", item, "apply", local.suffix])), 0, 240)
-      name_unique = length(local.random) == 0 ? substr(join("-", compact([local.prefix, "", item, "apply", local.suffix])), 0, 240) : (join("-", compact([trimsuffix(substr(join("-", compact([local.prefix, "", item, "apply", local.suffix])), 0, max(0, 240 - length(local.random) - 1)), "-"), local.random])) != substr(join("-", compact([local.prefix, "", item, "apply", local.suffix])), 0, 240) ? join("-", compact([trimsuffix(substr(join("-", compact([local.prefix, "", item, "apply", local.suffix])), 0, max(0, 240 - length(local.random) - 1)), "-"), local.random])) : join("-", compact([trimsuffix(substr(join("-", compact([local.prefix, "", item, "apply", local.suffix])), 0, max(0, 240 - length(local.random) - 2)), "-"), local.random])))
+      name        = local.environment_apply_base_names[item]
+      name_unique = length(local.random) == 0 ? local.environment_apply_base_names[item] : (join("-", compact([trimsuffix(substr(local.environment_apply_base_names[item], 0, max(0, 240 - length(local.random) - 1)), "-"), local.random])) != local.environment_apply_base_names[item] ? join("-", compact([trimsuffix(substr(local.environment_apply_base_names[item], 0, max(0, 240 - length(local.random) - 1)), "-"), local.random])) : join("-", compact([trimsuffix(substr(local.environment_apply_base_names[item], 0, max(0, 240 - length(local.random) - 2)), "-"), local.random])))
       dashes      = true
       slug        = "envapp"
       min_length  = 1
@@ -134,8 +144,8 @@ locals {
 
 
     environment_apply = { for item in local.translated_environment_tags : item => {
-      name        = substr(join("-", compact([local.prefix, "", item, "apply", local.suffix])), 0, 240)
-      name_unique = length(local.random) == 0 ? substr(join("-", compact([local.prefix, "", item, "apply", local.suffix])), 0, 240) : (join("-", compact([trimsuffix(substr(join("-", compact([local.prefix, "", item, "apply", local.suffix])), 0, max(0, 240 - length(local.random) - 1)), "-"), local.random])) != substr(join("-", compact([local.prefix, "", item, "apply", local.suffix])), 0, 240) ? join("-", compact([trimsuffix(substr(join("-", compact([local.prefix, "", item, "apply", local.suffix])), 0, max(0, 240 - length(local.random) - 1)), "-"), local.random])) : join("-", compact([trimsuffix(substr(join("-", compact([local.prefix, "", item, "apply", local.suffix])), 0, max(0, 240 - length(local.random) - 2)), "-"), local.random])))
+      name        = local.environment_apply_base_names[item]
+      name_unique = length(local.random) == 0 ? local.environment_apply_base_names[item] : (join("-", compact([trimsuffix(substr(local.environment_apply_base_names[item], 0, max(0, 240 - length(local.random) - 1)), "-"), local.random])) != local.environment_apply_base_names[item] ? join("-", compact([trimsuffix(substr(local.environment_apply_base_names[item], 0, max(0, 240 - length(local.random) - 1)), "-"), local.random])) : join("-", compact([trimsuffix(substr(local.environment_apply_base_names[item], 0, max(0, 240 - length(local.random) - 2)), "-"), local.random])))
       dashes      = true
       slug        = "envapp"
       min_length  = 1
@@ -167,8 +177,8 @@ locals {
     } }
 
     environment_plan = { for item in local.translated_environment_tags : item => {
-      name        = substr(join("-", compact([local.prefix, "", item, "plan", local.suffix])), 0, 240)
-      name_unique = length(local.random) == 0 ? substr(join("-", compact([local.prefix, "", item, "plan", local.suffix])), 0, 240) : (join("-", compact([trimsuffix(substr(join("-", compact([local.prefix, "", item, "plan", local.suffix])), 0, max(0, 240 - length(local.random) - 1)), "-"), local.random])) != substr(join("-", compact([local.prefix, "", item, "plan", local.suffix])), 0, 240) ? join("-", compact([trimsuffix(substr(join("-", compact([local.prefix, "", item, "plan", local.suffix])), 0, max(0, 240 - length(local.random) - 1)), "-"), local.random])) : join("-", compact([trimsuffix(substr(join("-", compact([local.prefix, "", item, "plan", local.suffix])), 0, max(0, 240 - length(local.random) - 2)), "-"), local.random])))
+      name        = local.environment_plan_base_names[item]
+      name_unique = length(local.random) == 0 ? local.environment_plan_base_names[item] : (join("-", compact([trimsuffix(substr(local.environment_plan_base_names[item], 0, max(0, 240 - length(local.random) - 1)), "-"), local.random])) != local.environment_plan_base_names[item] ? join("-", compact([trimsuffix(substr(local.environment_plan_base_names[item], 0, max(0, 240 - length(local.random) - 1)), "-"), local.random])) : join("-", compact([trimsuffix(substr(local.environment_plan_base_names[item], 0, max(0, 240 - length(local.random) - 2)), "-"), local.random])))
       dashes      = true
       slug        = "envpln"
       min_length  = 1
