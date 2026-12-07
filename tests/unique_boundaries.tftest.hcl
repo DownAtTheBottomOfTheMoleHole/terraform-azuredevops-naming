@@ -126,3 +126,87 @@ run "environment_outputs_remain_distinct_at_the_length_boundary" {
     error_message = "Boundary-safe environment apply unique names must retain the configured unique suffix"
   }
 }
+
+run "environment_operation_distinction_survives_unique_suffix_reservation" {
+  command = apply
+
+  variables {
+    environment_tags = ["dev"]
+    prefix           = [join("", [for index in range(222) : "a"])]
+    unique_length    = 4
+    unique_seed      = "u9x7"
+  }
+
+  assert {
+    condition     = output.environment_apply["development"].name_unique != output.environment_plan["development"].name_unique
+    error_message = "Apply and plan unique names must remain distinct when reserving the unique suffix"
+  }
+
+  assert {
+    condition     = startswith(output.environment_apply["development"].name_unique, "development-apply")
+    error_message = "Unique apply names must preserve the operation marker at the project-length boundary"
+  }
+
+  assert {
+    condition     = startswith(output.environment_plan["development"].name_unique, "development-plan")
+    error_message = "Unique plan names must preserve the operation marker at the project-length boundary"
+  }
+}
+
+run "environment_tag_distinction_survives_maximum_unique_suffix_reservation" {
+  command = apply
+
+  variables {
+    environment_tags = ["dev", "prd"]
+    prefix           = [join("", [for index in range(221) : "a"])]
+    unique_length    = 47
+    unique_seed      = join("", [for index in range(47) : index == 0 ? "u" : "9"])
+  }
+
+  assert {
+    condition     = output.environment_apply["development"].name_unique != output.environment_apply["production"].name_unique
+    error_message = "Environment apply unique names must remain distinct across tags when reserving the longest supported unique suffix"
+  }
+
+  assert {
+    condition     = startswith(output.environment_apply["development"].name_unique, "development-apply")
+    error_message = "Development apply unique names must preserve the environment marker with long unique suffixes"
+  }
+
+  assert {
+    condition     = startswith(output.environment_apply["production"].name_unique, "production-apply")
+    error_message = "Production apply unique names must preserve the environment marker with long unique suffixes"
+  }
+}
+
+run "environment_work_item_names_preserve_environment_and_work_item_markers" {
+  command = apply
+
+  variables {
+    environment_tags = ["dev", "prd"]
+    work_items       = ["1111", "2222"]
+    prefix           = [join("", [for index in range(240) : "a"])]
+    unique_length    = 4
+    unique_seed      = "u9x7"
+  }
+
+  assert {
+    condition     = output.environment_work_item["development"]["1111"].name != output.environment_work_item["production"]["1111"].name
+    error_message = "Environment work-item names must remain distinct across environment tags at the project boundary"
+  }
+
+  assert {
+    condition     = output.environment_work_item["development"]["1111"].name != output.environment_work_item["development"]["2222"].name
+    error_message = "Environment work-item names must remain distinct across work items at the project boundary"
+  }
+
+  assert {
+    condition     = output.environment_work_item["development"]["1111"].name_unique != output.environment_work_item["production"]["1111"].name_unique
+    error_message = "Unique environment work-item names must remain distinct across environment tags at the project boundary"
+  }
+
+  assert {
+    condition     = output.environment_work_item["development"]["1111"].name_unique != output.environment_work_item["development"]["2222"].name_unique
+    error_message = "Unique environment work-item names must remain distinct across work items at the project boundary"
+  }
+}
