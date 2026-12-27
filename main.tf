@@ -79,17 +79,29 @@ locals {
     join("-", compact([local.prefix, "", item, "plan", local.suffix])) :
     join("-", compact([item, "plan", substr(join("-", compact([local.prefix, "", local.suffix])), 0, max(0, local.environment_unique_payload_max - length(join("-", compact([item, "plan"]))) - 1))]))
   }
+  # Keep long work-item identifiers bounded without collapsing identifiers that
+  # share the same prefix. The digest is a naming discriminator, not a secret.
+  environment_work_item_markers = { for tag in local.translated_environment_tags : tag => {
+    for item in local.unique_work_items : item =>
+    length(join("-", compact([tag, item]))) <= 240 ? join("-", compact([tag, item])) :
+    join("-", [tag, substr(item, 0, 240 - length(tag) - 14), substr(sha256(item), 0, 12)])
+  } }
+  environment_work_item_unique_markers = { for tag in local.translated_environment_tags : tag => {
+    for item in local.unique_work_items : item =>
+    length(join("-", compact([tag, item]))) <= local.environment_unique_payload_max ? join("-", compact([tag, item])) :
+    join("-", [tag, substr(item, 0, local.environment_unique_payload_max - length(tag) - 14), substr(sha256(item), 0, 12)])
+  } }
   environment_work_item_base_names = { for tag in local.translated_environment_tags : tag => {
     for item in local.unique_work_items : item =>
     length(join("-", compact([local.prefix, "", tag, item, local.suffix]))) <= 240 ?
     join("-", compact([local.prefix, "", tag, item, local.suffix])) :
-    join("-", compact([tag, item, substr(join("-", compact([local.prefix, "", local.suffix])), 0, max(0, 240 - length(join("-", compact([tag, item]))) - 1))]))
+    join("-", compact([local.environment_work_item_markers[tag][item], substr(join("-", compact([local.prefix, "", local.suffix])), 0, max(0, 240 - length(local.environment_work_item_markers[tag][item]) - 1))]))
   } }
   environment_work_item_unique_base_names = { for tag in local.translated_environment_tags : tag => {
     for item in local.unique_work_items : item =>
     length(join("-", compact([local.prefix, "", tag, item, local.suffix]))) <= local.environment_unique_payload_max ?
     join("-", compact([local.prefix, "", tag, item, local.suffix])) :
-    join("-", compact([tag, item, substr(join("-", compact([local.prefix, "", local.suffix])), 0, max(0, local.environment_unique_payload_max - length(join("-", compact([tag, item]))) - 1))]))
+    join("-", compact([local.environment_work_item_unique_markers[tag][item], substr(join("-", compact([local.prefix, "", local.suffix])), 0, max(0, local.environment_unique_payload_max - length(local.environment_work_item_unique_markers[tag][item]) - 1))]))
   } }
 
   ## Names based on the recommendations of

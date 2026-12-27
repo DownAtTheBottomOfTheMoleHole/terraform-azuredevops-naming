@@ -210,3 +210,31 @@ run "environment_work_item_names_preserve_environment_and_work_item_markers" {
     error_message = "Unique environment work-item names must remain distinct across work items at the project boundary"
   }
 }
+
+
+run "long_work_items_keep_bounded_distinct_environment_names" {
+  command = apply
+
+  variables {
+    environment_tags = ["dev", "prd"]
+    work_items       = [for ending in ["a", "b"] : "${join("", [for index in range(1024) : "w"])}${ending}"]
+    unique_length    = 47
+    unique_seed      = join("", [for index in range(47) : index == 0 ? "u" : "9"])
+  }
+
+  assert {
+    condition = alltrue(flatten([for tag, items in output.environment_work_item : [for item, value in items :
+      length(value.name) <= 240 && length(value.name_unique) <= 240 &&
+      startswith(value.name, "${tag}-") && endswith(value.name_unique, var.unique_seed)
+    ]]))
+    error_message = "Long work-item identifiers must retain their environment and unique suffix inside the 240-character limit"
+  }
+
+  assert {
+    condition = (
+      length(distinct(flatten([for items in output.environment_work_item : [for value in items : value.name]]))) == 4 &&
+      length(distinct(flatten([for items in output.environment_work_item : [for value in items : value.name_unique]]))) == 4
+    )
+    error_message = "Long work items sharing the same prefix must remain distinct across items and environments"
+  }
+}
