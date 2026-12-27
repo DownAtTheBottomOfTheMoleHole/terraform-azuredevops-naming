@@ -4,6 +4,12 @@ All notable changes to this module are documented here. The format follows [Keep
 
 <!-- markdownlint-disable MD024 -->
 
+## [Unreleased]
+
+### Fixed
+
+- Preserve environment, operation and work-item distinctions at the 240-character boundary, including long work-item identifiers, reserved unique suffixes and existing names that already end with the unique token. (#286)
+
 ## [12.0.0] — 2026-09-21
 
 ### Added
