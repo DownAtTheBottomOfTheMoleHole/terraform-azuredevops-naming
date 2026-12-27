@@ -238,3 +238,40 @@ run "long_work_items_keep_bounded_distinct_environment_names" {
     error_message = "Long work items sharing the same prefix must remain distinct across items and environments"
   }
 }
+
+run "environment_unique_names_do_not_alias_existing_suffixes" {
+  command = apply
+
+  variables {
+    environment_tags = ["dev"]
+    work_items       = ["12345"]
+    suffix           = ["${join("", [for index in range(217) : "x"])}-u9x7"]
+    unique_length    = 4
+    unique_seed      = "u9x7"
+  }
+
+  assert {
+    condition = alltrue([
+      output.environment["development"].name_unique != output.environment["development"].name,
+      output.environment_apply["development"].name_unique != output.environment_apply["development"].name,
+      output.environment_work_item["development"]["12345"].name_unique != output.environment_work_item["development"]["12345"].name
+    ])
+    error_message = "A unique environment name must differ from a full-length name already ending with its unique token"
+  }
+}
+
+run "environment_plan_unique_name_does_not_alias_existing_suffix" {
+  command = apply
+
+  variables {
+    environment_tags = ["dev"]
+    suffix           = ["${join("", [for index in range(218) : "x"])}-u9x7"]
+    unique_length    = 4
+    unique_seed      = "u9x7"
+  }
+
+  assert {
+    condition     = output.environment_plan["development"].name_unique != output.environment_plan["development"].name
+    error_message = "A unique plan environment must differ from a full-length name already ending with its unique token"
+  }
+}

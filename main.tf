@@ -167,7 +167,7 @@ locals {
 
     environment = { for item in local.translated_environment_tags : item => {
       name        = local.environment_apply_base_names[item]
-      name_unique = length(local.random) == 0 ? local.environment_apply_base_names[item] : join("-", compact([trimsuffix(local.environment_apply_unique_base_names[item], "-"), local.random]))
+      name_unique = length(local.random) == 0 ? local.environment_apply_base_names[item] : (join("-", compact([trimsuffix(local.environment_apply_unique_base_names[item], "-"), local.random])) != local.environment_apply_base_names[item] ? join("-", compact([trimsuffix(local.environment_apply_unique_base_names[item], "-"), local.random])) : join("-", compact([trimsuffix(substr(local.environment_apply_unique_base_names[item], 0, max(0, local.environment_unique_payload_max - 1)), "-"), local.random])))
       dashes      = true
       slug        = "envapp"
       min_length  = 1
@@ -180,7 +180,7 @@ locals {
 
     environment_apply = { for item in local.translated_environment_tags : item => {
       name        = local.environment_apply_base_names[item]
-      name_unique = length(local.random) == 0 ? local.environment_apply_base_names[item] : join("-", compact([trimsuffix(local.environment_apply_unique_base_names[item], "-"), local.random]))
+      name_unique = length(local.random) == 0 ? local.environment_apply_base_names[item] : (join("-", compact([trimsuffix(local.environment_apply_unique_base_names[item], "-"), local.random])) != local.environment_apply_base_names[item] ? join("-", compact([trimsuffix(local.environment_apply_unique_base_names[item], "-"), local.random])) : join("-", compact([trimsuffix(substr(local.environment_apply_unique_base_names[item], 0, max(0, local.environment_unique_payload_max - 1)), "-"), local.random])))
       dashes      = true
       slug        = "envapp"
       min_length  = 1
@@ -213,7 +213,7 @@ locals {
 
     environment_plan = { for item in local.translated_environment_tags : item => {
       name        = local.environment_plan_base_names[item]
-      name_unique = length(local.random) == 0 ? local.environment_plan_base_names[item] : join("-", compact([trimsuffix(local.environment_plan_unique_base_names[item], "-"), local.random]))
+      name_unique = length(local.random) == 0 ? local.environment_plan_base_names[item] : (join("-", compact([trimsuffix(local.environment_plan_unique_base_names[item], "-"), local.random])) != local.environment_plan_base_names[item] ? join("-", compact([trimsuffix(local.environment_plan_unique_base_names[item], "-"), local.random])) : join("-", compact([trimsuffix(substr(local.environment_plan_unique_base_names[item], 0, max(0, local.environment_unique_payload_max - 1)), "-"), local.random])))
       dashes      = true
       slug        = "envpln"
       min_length  = 1
@@ -236,7 +236,7 @@ locals {
     environment_work_item = { for tag in local.translated_environment_tags : tag => {
       for item in local.unique_work_items : item => {
         name        = local.environment_work_item_base_names[tag][item]
-        name_unique = length(local.random) == 0 ? local.environment_work_item_base_names[tag][item] : join("-", compact([trimsuffix(local.environment_work_item_unique_base_names[tag][item], "-"), local.random]))
+        name_unique = length(local.random) == 0 ? local.environment_work_item_base_names[tag][item] : (join("-", compact([trimsuffix(local.environment_work_item_unique_base_names[tag][item], "-"), local.random])) != local.environment_work_item_base_names[tag][item] ? join("-", compact([trimsuffix(local.environment_work_item_unique_base_names[tag][item], "-"), local.random])) : join("-", compact([trimsuffix(substr(local.environment_work_item_unique_base_names[tag][item], 0, max(0, local.environment_unique_payload_max - 1)), "-"), local.random])))
         dashes      = true
         slug        = "envwi"
         min_length  = 1
